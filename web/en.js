@@ -5,7 +5,7 @@ var MU_EN = {
   bi: 'Biceps', ti: 'Triceps', ua: 'Forearms', ba: 'Abs', sb: 'Obliques', hf: 'Hip flexors', po: 'Glutes', qu: 'Quads', bs: 'Hamstrings', ad: 'Adductors', ab: 'Abductors', wa: 'Calves'
 };
 var EN = {
-  'Speichern fehlgeschlagen': 'Saving failed', 'Gelöschte Übung': 'Deleted exercise', ' Wdh.': ' reps', 'kg Hilfe': 'kg assist', 'kg Zusatz': 'kg added', 'kg je Hantel': 'kg each',
+  'Speichern fehlgeschlagen': 'Saving failed', 'Gelöschte Übung': 'Deleted exercise', ' Wdh.': ' reps', 'kg Hilfe': 'kg assist', 'kg Zusatz': 'kg added', 'kg je Hantel': 'kg each', 'Gewichtseinheit': 'Weight unit',
   'Zurück': 'Back', 'Training': 'Workout', 'Trainings': 'Workouts', 'Übungen': 'Exercises', 'Verlauf': 'History', 'Optionen': 'Settings', 'Weiter: ': 'Resume: ', 'Freies Training': 'Empty workout', '+ Routine': '+ Routine',
   'Noch keine Routine. Lege eine an oder starte ein freies Training.': 'No routines yet. Create one or start an empty workout.',
   ' Übung': ' exercise', ' Übungen': ' exercises', ' · zuletzt ': ' · last ', 'zuletzt ': 'last ', 'Noch leer. Über „Ändern“ fügst du Übungen hinzu.': 'Still empty. Tap “Edit” to add exercises.',

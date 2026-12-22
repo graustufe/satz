@@ -18,6 +18,17 @@ function rn(s) { return ['Beine', 'Freies Training', 'Neue Routine'].indexOf(s) 
 function sub1(e) { return (lang() === 'en' ? [EQ[e.q], MU[e.p[0]]] : [e.de.split(',')[0], EQ[e.q]]).filter(Boolean).join(' · '); }
 function howOf(e) { return lang() === 'en' && HOW_EN[e.n] || e.how; }
 
+/* ---------- Einheit ---------- */
+// Gespeichert wird immer in kg, umgerechnet nur bei Anzeige und Eingabe
+var LB = 2.2046226218;
+function lb() { return S.set.unit === 'lb'; }
+function unit(s) { return lb() ? s.replace('kg', 'lb') : s; }
+function r2(x) { return Math.round(x * 100) / 100; }
+function shown(w) { if (!lb()) return w; var x = r2(w * LB); return x * 4 % 1 ? Math.round(w * LB * 10) / 10 : x; }
+function toKg(x) { return lb() ? Math.round(x / LB * 1e5) / 1e5 : x; }
+// In der anderen Einheit eingetragen, hier also krumm?
+function odd(w) { var x = lb() ? w * LB : w; return Math.abs(x - r2(x)) > 1e-4; }
+
 /* ---------- Daten ---------- */
 function fresh() {
   return {
@@ -68,9 +79,9 @@ function best(t, sets) { return sets.reduce(function (m, s) { return better(t, s
 function fmt(t, s) {
   if (!s) return '–';
   if (t === 't') return s.r >= 120 ? clock(s.r) + ' min' : s.r + ' s';
-  if (t === 'b') return s.w ? '+' + num(s.w) + ' × ' + s.r : s.r + _(' Wdh.');
-  if (t === 'a') return '−' + num(s.w) + ' × ' + s.r;
-  return num(s.w) + ' × ' + s.r;
+  if (t === 'b') return s.w ? '+' + num(shown(s.w)) + ' × ' + s.r : s.r + _(' Wdh.');
+  if (t === 'a') return '−' + num(shown(s.w)) + ' × ' + s.r;
+  return num(shown(s.w)) + ' × ' + s.r;
 }
 function clock(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function day(ts, long) {
@@ -80,8 +91,8 @@ function day(ts, long) {
 }
 function mins(w) { return Math.max(1, Math.round((w.end - w.start) / 60000)); }
 function count(w) { return w.items.reduce(function (n, i) { return n + i.sets.length; }, 0); }
-function stepOf(e) { var p = S.pref[e.id]; return p && p.step || (e.t === 'a' ? 5 : { LH: 2.5, KH: 2, MA: 5, KA: 2.5, KB: 4 }[e.q] || 2.5); }
-function wLabel(e) { return e.t === 'a' ? _('kg Hilfe') : e.t === 'b' ? _('kg Zusatz') : e.q === 'KH' ? _('kg je Hantel') : 'kg'; }
+function stepOf(e) { var p = S.pref[e.id]; if (lb()) return p && p.stepLb || (e.t === 'a' || e.q === 'MA' || e.q === 'KB' ? 10 : 5); return p && p.step || (e.t === 'a' ? 5 : { LH: 2.5, KH: 2, MA: 5, KA: 2.5, KB: 4 }[e.q] || 2.5); }
+function wLabel(e) { return unit(e.t === 'a' ? _('kg Hilfe') : e.t === 'b' ? _('kg Zusatz') : e.q === 'KH' ? _('kg je Hantel') : 'kg'); }
 
 /* ---------- Bildschirme ---------- */
 function tp() { return stack[stack.length - 1]; }
@@ -126,7 +137,7 @@ function fill() {
   P.firstChild.disabled = !p.pg; P.lastChild.disabled = p.pg === k - 1;
 }
 function stepper(k, val, label) {
-  var f = k === 'w'; // Gewicht im Training: zusätzlich fein in 0,5 kg
+  var f = k === 'w'; // Gewicht im Training: zusätzlich fein in 0,5 kg oder lb
   return '<div class="st' + (f ? ' five' : '') + '">' + btn('st', '−', '', k + ':-1') + (f ? btn('fine', '−' + num(.5), 'fine', -.5) : '') + '<button class="val" data-a="pad" data-x="' + k + '"><b id="v-' + k + '">' + val + '</b><small>' + label + '</small></button>' + (f ? btn('fine', '+' + num(.5), 'fine', .5) : '') + btn('st', '+', '', k + ':1') + '</div>';
 }
 function toast(t, ms) {
@@ -254,7 +265,7 @@ function preset() {
   if (k < 0) { a.draft = null; return; }
   if (it.sets[k].done) { a.draft = { w: it.sets[k].w, r: it.sets[k].r }; return; }
   pv = k ? it.sets[k - 1] : null; l = l ? l.sets : [];
-  d = l[k] || pv || l[l.length - 1] || { w: { w: e.q === 'KH' || e.q === 'KA' ? 10 : 20, a: 30 }[e.t] || 0, r: it.reps };
+  d = l[k] || pv || l[l.length - 1] || { w: (lb() ? { w: toKg(e.q === 'KH' || e.q === 'KA' ? 20 : 45), a: toKg(65) } : { w: e.q === 'KH' || e.q === 'KA' ? 10 : 20, a: 30 })[e.t] || 0, r: it.reps };
   // Heute anderes Gewicht als beim letzten Mal? Dann damit weitermachen.
   a.draft = { w: pv && l[k - 1] && pv.w !== l[k - 1].w ? pv.w : d.w, r: d.r };
 }
@@ -275,7 +286,7 @@ V.wo = function () {
   return head(rn(a.name) + ' · ' + (a.i + 1) + '/' + a.items.length, '<button class="ic" data-a="go" data-x="wmenu" aria-label="' + _('Übungsmenü') + '">⋯</button>') +
     '<button class="exn" data-a="exs1" data-x="' + h(e.id) + '"><b>' + h(e.n) + '</b><small>' + h(sub1(e)) + '</small></button>' +
     '<div class="sets"><div class="sr hd"><span>' + _('Satz') + '</span><span>' + (l ? _('Zuletzt ') + day(l.at) : _('Zuletzt')) + '</span><span>' + _('Heute') + '</span></div><div id="rows"></div></div>' +
-    (k >= 0 ? '<div class="sts">' + (e.t === 't' ? '' : stepper('w', num(a.draft.w), wLabel(e))) + stepper('r', a.draft.r, e.t === 't' ? _('Sekunden') : _('Wiederholungen')) + '</div>'
+    (k >= 0 ? '<div class="sts">' + (e.t === 't' ? '' : stepper('w', num(shown(a.draft.w)), wLabel(e))) + stepper('r', a.draft.r, e.t === 't' ? _('Sekunden') : _('Wiederholungen')) + '</div>'
       : '<div class="duo">' + btn('adds', _('+ Satz')) + btn('exh', _('Verlauf'), '', e.id) + '</div>') +
     '<div class="pad" id="panel">' + panel() + '</div>' +
     '<footer class="tabs">' + btn('mvx', _('‹ Vorige'), '', -1).replace('<button', '<button' + (a.i ? '' : ' disabled')) + btn('go', _('Übersicht'), '', 'over') + btn('mvx', _('Nächste ›'), '', 1).replace('<button', '<button' + (a.i < a.items.length - 1 ? '' : ' disabled')) + '</footer>';
@@ -329,7 +340,7 @@ function beep() {
 }
 V.wmenu = function () {
   var it = cur(), e = ex(it.ex);
-  return head(e.n) + '<div class="body gap">' + stepper('wrest', clock(it.rest), _('Pause nach jedem Satz')) + (e.t === 't' ? '' : stepper('wstep', num(stepOf(e)), _('kg pro Schritt'))) +
+  return head(e.n) + '<div class="body gap">' + stepper('wrest', clock(it.rest), _('Pause nach jedem Satz')) + (e.t === 't' ? '' : stepper('wstep', num(stepOf(e)), unit(_('kg pro Schritt')))) +
     '<div class="duo">' + btn('subs', _('− Satz')) + btn('adds', _('+ Satz')) + '</div><div class="duo">' + btn('swap', _('Ersetzen')) + btn('rmx', _('Entfernen')) + '</div><div class="duo">' + btn('exh', _('Verlauf'), '', e.id) + btn('exs1', _('Ausführung'), '', e.id) + '</div></div>' +
     '<div class="pad">' + btn('back', _('Fertig'), 'main') + '</div>';
 };
@@ -403,7 +414,7 @@ function line(e, l) {
   if (l.length < 3) return '';
   var W = 328, H = 104, ext = l.some(function (s) { return s.sets.some(function (x) { return x.w; }); }), byR = e.t === 't' || !ext;
   l = l.slice(0, 20).reverse();
-  var v = l.map(function (s) { var b = best(e.t, s.sets); return byR ? b.r : b.w; }), lo = Math.min.apply(0, v), hi = Math.max.apply(0, v), u = e.t === 't' ? ' s' : byR ? _(' Wdh.') : ' kg';
+  var v = l.map(function (s) { var b = best(e.t, s.sets); return byR ? b.r : shown(b.w); }), lo = Math.min.apply(0, v), hi = Math.max.apply(0, v), u = e.t === 't' ? ' s' : byR ? _(' Wdh.') : unit(' kg');
   var X = function (i) { return 6 + i * (W - 76) / (v.length - 1); }, Y = function (x) { return hi === lo ? 45 : 12 + (hi - x) * 62 / (hi - lo); };
   return '<svg class="ln" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + _('Bester Satz je Training, ') + num(v[0]) + _(' bis ') + num(v[v.length - 1]) + u + '"><path d="M' + v.map(function (x, i) { return X(i) + ' ' + Y(x); }).join('L') + '" fill="none" stroke="#000" stroke-width="2"/>' +
     v.map(function (x, i) { return '<circle cx="' + X(i) + '" cy="' + Y(x) + '" r="3.2"/>'; }).join('') +
@@ -413,7 +424,7 @@ function line(e, l) {
 /* Optionen */
 V.opts = function () {
   var s = S.set;
-  return head(_('Optionen')) + '<div class="body"><div class="flow" id="flow">' + row('lang', '', 'Sprache / Language', '', lang() === 'en' ? 'English' : 'Deutsch') + stepper('drest', clock(s.rest), _('Pause für neue Übungen')) +
+  return head(_('Optionen')) + '<div class="body"><div class="flow" id="flow">' + row('lang', '', 'Sprache / Language', '', lang() === 'en' ? 'English' : 'Deutsch') + row('unit', '', _('Gewichtseinheit'), '', unit('kg')) + stepper('drest', clock(s.rest), _('Pause für neue Übungen')) +
     row('tog', 'sound', _('Ton am Pausenende'), _('Lautstärke wie Musik'), s.sound ? _('An') : _('Aus')) + row('tog', 'vib', _('Vibration am Pausenende'), '', s.vib ? _('An') : _('Aus')) + row('test', '', _('Signal testen'), '', '›') +
     row('bg', '', _('Timer im Hintergrund'), _('läuft bei Display aus weiter'), N && N.unrestricted() ? _('An') : _('Erlauben')) +
     row('tog', 'awake', _('Display im Training anlassen'), '', s.awake ? _('An') : _('Aus')) +
@@ -422,7 +433,7 @@ V.opts = function () {
 };
 var MARK = '===== DATEN, BITTE NICHT ÄNDERN =====';
 function report() {
-  return _('Satz Backup vom ') + day(Date.now(), 1) + '\n\n' + S.workouts.slice().reverse().map(function (w) {
+  return _('Satz Backup vom ') + day(Date.now(), 1) + (lb() ? ' (lb)' : '') + '\n\n' + S.workouts.slice().reverse().map(function (w) {
     return day(w.start, 1) + '  ' + rn(w.name) + ' (' + mins(w) + ' min)\n' + w.items.map(function (i) { var e = ex(i.ex); return '  ' + e.n + ': ' + i.sets.map(function (s) { return fmt(e.t, s); }).join('; '); }).join('\n');
   }).join('\n\n') + '\n\n' + _(MARK) + '\n' + JSON.stringify(S);
 }
@@ -452,20 +463,26 @@ function modal() {
   return head(M.label) + '<div class="padv"><b id="pv">' + (M.s || '0') + '</b></div><div class="keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', M.dec ? dec() : '', '0', '⌫'].map(function (c) { return c ? btn('key', c, '', c) : '<i></i>'; }).join('') + '</div><div class="pad">' + btn('padok', _('Übernehmen'), 'main') + '</div>';
 }
 var F = { // Werte hinter den Tasten: [lesen, schreiben, Schritt, Minimum, Maximum, Beschriftung]
-  w: function () { var e = ex(cur().ex); return [S.active.draft, 'w', stepOf(e), 0, 999, wLabel(e), 1]; },
+  w: function () { var e = ex(cur().ex); return [S.active.draft, 'w', stepOf(e), 0, lb() ? 2200 : 999, wLabel(e), 1]; },
   r: function () { var t = ex(cur().ex).t === 't'; return [S.active.draft, 'r', t ? 5 : 1, t ? 5 : 1, t ? 14400 : 200, t ? _('Sekunden') : _('Wiederholungen')]; },
   sets: function () { return [rt(tp().id).items[tp().k], 'sets', 1, 1, 12, _('Sätze')]; },
   reps: function () { var i = rt(tp().id).items[tp().k], t = ex(i.ex).t === 't'; return [i, 'reps', t ? 5 : 1, 1, t ? 14400 : 200, t ? _('Sekunden') : _('Wiederholungen')]; },
   rest: function () { return [rt(tp().id).items[tp().k], 'rest', 15, 0, 900, _('Pause in Sekunden')]; },
   wrest: function () { return [cur(), 'rest', 15, 0, 900, _('Pause in Sekunden')]; },
   drest: function () { return [S.set, 'rest', 15, 0, 900, _('Pause in Sekunden')]; },
-  wstep: function () { var e = ex(cur().ex), p = S.pref[e.id] = S.pref[e.id] || {}; p.step = p.step || stepOf(e); return [p, 'step', .5, .5, 20, _('kg pro Schritt'), 1]; }
+  wstep: function () { var e = ex(cur().ex), p = S.pref[e.id] = S.pref[e.id] || {}, k = lb() ? 'stepLb' : 'step'; p[k] = p[k] || stepOf(e); return [p, k, .5, .5, lb() ? 50 : 20, unit(_('kg pro Schritt')), 1]; }
 };
+function val(k, f) { return k === 'w' ? shown(f[0][f[1]]) : f[0][f[1]]; }
 function put(k, v) {
-  var f = F[k]();
-  f[0][f[1]] = Math.max(f[3], Math.min(f[4], Math.round(v * 100) / 100));
+  var f = F[k](), x = Math.max(f[3], Math.min(f[4], r2(v)));
+  f[0][f[1]] = k === 'w' ? toKg(x) : x;
   if (k !== 'w' && k !== 'r') save();
-  if ($('v-' + k)) $('v-' + k).textContent = /rest/.test(k) ? clock(f[0][f[1]]) : num(f[0][f[1]]);
+  if ($('v-' + k)) $('v-' + k).textContent = /rest/.test(k) ? clock(x) : num(x);
+}
+function bump(k, d) {
+  var f = F[k](), v = val(k, f), n = Math.abs(d);
+  if (k === 'w' && odd(f[0].w)) v = d > 0 ? Math.floor(v / n) * n : Math.ceil(v / n) * n; // umgerechnetes Gewicht: auf glatte Schritte gehen
+  put(k, v + d);
 }
 
 /* ---------- Aktionen ---------- */
@@ -473,15 +490,15 @@ var A = {
   back: back, tab: tab, none: function () {},
   go: function (x) { go(x); }, go2: function (x) { x = x.split(':'); go(x[0], { id: x[1] }); },
   pg: function (x) { tp().pg = (tp().pg || 0) + +x; fill(); },
-  st: function (x) { x = x.split(':'); var f = F[x[0]](); put(x[0], f[0][f[1]] + x[1] * f[2]); },
-  fine: function (x) { put('w', S.active.draft.w + +x); },
-  pad: function (x) { var f = F[x](); M = { k: 'pad', f: x, label: f[5], dec: f[6], s: num(f[0][f[1]]), first: 1 }; draw(); },
+  st: function (x) { x = x.split(':'); bump(x[0], x[1] * F[x[0]]()[2]); },
+  fine: function (x) { bump('w', +x); },
+  pad: function (x) { var f = F[x](); M = { k: 'pad', f: x, label: f[5], dec: f[6], s: num(val(x, f)), first: 1 }; draw(); },
   key: function (c) {
     if (c === '⌫') M.s = M.first ? '' : M.s.slice(0, -1);
     else { if (M.first) M.s = ''; if (c === dec() && M.s.indexOf(c) >= 0) return; if (M.s.length < 6) M.s += c === dec() && !M.s ? '0' + c : c; }
     M.first = 0; $('pv').textContent = M.s || '0';
   },
-  padok: function () { var k = M.f, v = parseFloat(M.s.replace(',', '.')); M = null; if (!isNaN(v)) put(k, v); draw(); },
+  padok: function () { var k = M.f, v = parseFloat(M.s.replace(',', '.')), same = M.first; M = null; if (!same && !isNaN(v)) put(k, v); draw(); },
   yes: function () { var f = M.fn; M = null; f(); if (!M) draw(); }, no: function () { M = null; draw(); },
 
   routine: function (x) { go('routine', { id: x }); }, edit: function (x) { go('edit', { id: x }); },
@@ -564,6 +581,7 @@ var A = {
   delw: function (x) { ask(_('Dieses Training aus dem Verlauf löschen?'), _('Löschen'), function () { S.workouts = S.workouts.filter(function (w) { return w.id !== x; }); save(); stack = [{ v: 'hist' }]; }); },
 
   lang: function () { S.set.lang = lang() === 'en' ? 'de' : 'en'; save(); setLang(); keep(); },
+  unit: function () { S.set.unit = lb() ? 'kg' : 'lb'; save(); keep(); },
   tog: function (x) { S.set[x] = !S.set[x]; save(); awake(); keep(); if (x === 'auto' && S.set.auto) backup(); },
   bg: function () { if (!N) toast(_('Nur in der App')); else if (N.unrestricted()) toast(_('Ist schon erlaubt')); else if (!N.unrestrict()) toast(_('Diese Einstellung fehlt auf dem Gerät')); },
   test: function () { if (N) N.test(S.set.sound, S.set.vib); else beep(); },
@@ -576,7 +594,7 @@ var A = {
     if (!o) return toast(t ? _('Backup ist beschädigt') : _('Kein Backup gefunden'));
     ask(_('Backup mit ') + o.workouts.length + _(' Trainings einlesen? Es ersetzt alle Daten in der App.'), _('Einlesen'), function () { rest(0); S = o; S.active = null; setLang(); save(); stack = [{ v: 'home' }]; toast(_('Backup eingelesen')); });
   },
-  wipe: function () { ask(window.DEMO ? _('Beispieldaten löschen und leer starten? Die drei Startroutinen bleiben.') : _('Alle Trainings, Routinen und eigenen Übungen endgültig löschen?'), _('Löschen'), function () { rest(0); var l = lang(); S = fresh(); S.set.lang = l; save(); stack = [{ v: 'home' }]; }); }
+  wipe: function () { ask(window.DEMO ? _('Beispieldaten löschen und leer starten? Die drei Startroutinen bleiben.') : _('Alle Trainings, Routinen und eigenen Übungen endgültig löschen?'), _('Löschen'), function () { rest(0); var l = lang(), u = unit('kg'); S = fresh(); S.set.lang = l; S.set.unit = u; save(); stack = [{ v: 'home' }]; }); }
 };
 function keep() { var y = $('flow') ? $('flow').scrollTop : 0; draw(); if ($('flow')) $('flow').scrollTop = y; }
 
