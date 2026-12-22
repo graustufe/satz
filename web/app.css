@@ -1,0 +1,75 @@
+/* Reines Schwarz-Weiß, keine Übergänge, große Tasten (56 px sind auf dem Kompakt rund 9 mm) */
+#app,#app *{box-sizing:border-box;min-width:0}
+#app{position:relative;height:100%;display:flex;flex-direction:column;background:#fff;color:#000;font:400 17px/1.3 Roboto,"Noto Sans","Segoe UI",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:left}
+#app [hidden]{display:none!important}
+#app h1,#app h2,#app p,#app ol,#app dl,#app dd{margin:0}
+#app button,#app input{font:inherit;color:#000;background:#fff;border:1.5px solid #000;border-radius:8px;margin:0;height:52px;padding:0 12px;width:100%;-webkit-appearance:none;appearance:none}
+#app button{cursor:pointer;font-weight:500}
+#app button:focus-visible,#app input:focus-visible{outline:3px solid #000;outline-offset:-5px}
+#app button:disabled{visibility:hidden}
+#app input{-webkit-user-select:text;user-select:text;font-size:18px}
+#app input::placeholder{color:#444}
+#app button.main,#app button.on{background:#000;color:#fff;font-weight:700}
+#app button.main{font-size:19px;height:58px}
+#app header{display:flex;align-items:center;height:54px;flex:none;padding:0 0 0 16px;border-bottom:1.5px solid #000}
+#app header h1{flex:1;font-size:19px;font-weight:700;line-height:1.15;max-height:46px;overflow:hidden}
+#app header button{border:0;border-radius:0;height:52px;width:auto;flex:none}
+#app header .ic{width:54px;font-size:30px;line-height:1;padding:0}
+#app header .ic:first-child{margin-left:-16px}
+#app header .tx{padding:0 16px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+#app .pad{padding:8px 16px;flex:none}
+#app .duo{display:flex;gap:8px;padding:8px 16px;flex:none}
+#app .duo.in{padding:0}
+#app .duo .main{height:52px;font-size:17px}
+#app .duo .on,#app .duo button{padding:0 6px}
+#app .body{flex:1;min-height:0;display:flex;flex-direction:column}
+#app .gap{gap:4px;padding-top:8px}
+#app .list{flex:1;min-height:0;overflow:hidden}
+#app .row{display:flex;align-items:center;gap:10px;height:62px;border:0;border-bottom:1px solid #000;border-radius:0;padding:0 16px;text-align:left;font-weight:400}
+#app .row span{flex:1}
+#app .row b,#app .row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .row b{font-size:17px;font-weight:700}
+#app .row small,#app .exn small{font-size:14px;font-weight:400}
+#app .row i{font-style:normal;font-weight:700;flex:none}
+#app .row.sel{background:#000;color:#fff}
+#app .row.tall{height:74px}#app .row.tall small{white-space:normal;max-height:38px;line-height:19px}
+#app .empty{padding:28px 24px;font-size:17px}
+#app .pager{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none;padding:0 16px}
+#app .pager button{width:96px;height:44px;font-size:24px;line-height:1;border:0}
+#app .tabs{display:flex;flex:none;border-top:1.5px solid #000}
+#app .tabs button{border:0;border-radius:0;height:54px;flex:1;padding:0 4px;font-size:16px}
+#app .flow{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+#app .flow::-webkit-scrollbar{display:none}
+#app .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 16px;align-content:start}
+#app .grid button{height:48px;padding:0 6px;font-size:16px;line-height:1.1}#app .grid .wide{grid-column:1/-1}
+#app .txt{padding:12px 16px}
+#app .txt h2{font-size:17px;margin:14px 0 6px}
+#app .txt ol{padding-left:22px}#app .txt li{margin-bottom:7px}
+#app dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:5px 0;margin:12px 0}
+#app .txt>p:last-child{margin-top:8px}
+#app .exn{border:0;border-radius:0;height:auto;padding:9px 16px 7px;text-align:left;flex:none}
+#app .exn b{display:block;font-size:22px;line-height:1.12;font-weight:700}
+#app .exn small{display:block;margin-top:2px}
+#app .sets{flex:1;min-height:62px;overflow:hidden}
+#app .sr{display:grid;grid-template-columns:44px 1fr 1fr;align-items:center;height:36px;border:0;border-radius:0;padding:0 16px;font-size:18px;font-weight:400;text-align:left}
+#app .sr.hd{height:26px;font-size:14px}
+#app .sr.cur{outline:2px solid #000;outline-offset:-2px;font-weight:700}
+#app .sts{flex:none;padding:4px 0}
+#app .st{display:flex;padding:3px 16px;gap:8px;flex:none}
+#app .st>button{width:84px;height:56px;flex:none;font-size:30px;line-height:1;padding:0}
+#app .st>.val{flex:1;width:auto;border:0;line-height:1}
+#app .st.five{gap:4px}#app .st.five>button{width:58px}#app .st.five>.fine{width:52px;font-size:17px}#app .st.five>.val{width:auto}
+#app .st .val b{display:block;font-size:30px;font-weight:700}
+#app .st .val small{font-size:13px;font-weight:400;display:block;margin-top:1px}
+#app .rest{display:flex;gap:6px;align-items:center;height:58px}
+#app .rest div{flex:1.5;line-height:1}#app .rest div b{display:block;font-size:34px;font-variant-numeric:tabular-nums}#app .rest small{font-size:13px}
+#app .rest button{flex:1;padding:0}
+#app .sum{padding:10px 16px;flex:none;white-space:pre-wrap;border-bottom:1px solid #000}
+#app .ln{display:block;width:100%;padding:0 16px;flex:none;border-bottom:1px solid #000}#app .ln text{font-size:14px}
+#app .ask{margin:auto 0;padding:24px;display:grid;gap:12px}#app .ask p{font-size:20px;margin-bottom:12px}
+#app .padv{flex:1;display:grid;place-items:center}#app .padv b{font-size:52px;line-height:1}
+#app .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}#app .keys button{font-size:26px;height:62px}
+#toast{position:absolute;left:0;right:0;top:0;min-height:54px;box-sizing:border-box;background:#000;color:#fff;padding:14px 16px;font:500 16px/1.3 Roboto,"Noto Sans","Segoe UI",Arial,sans-serif;text-align:center;pointer-events:none}
+#toast[hidden]{display:none}
+#app input::-webkit-search-cancel-button{filter:grayscale(1) brightness(0)}
+#app .row.ord{padding:0 8px 0 0;gap:0}#app .row.ord button{border:0;border-radius:0;height:60px}#app .row.ord .nm{flex:1;padding:0 8px 0 16px;text-align:left;font-weight:400}#app .row.ord .ar{width:52px;flex:none;padding:0;font-size:26px;font-weight:700}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Satz fürs Kompakt</title>
+<meta name="claude:search" content="Klickbare Vorschau von Satz, einem minimalistischen Trainingslog für das E-Ink-Handy Mudita Kompakt. Man wählt Routinen, trägt Gewicht und Wiederholungen ein, sieht daneben die Werte vom letzten Mal, nutzt den Pausentimer und schlägt 168 Übungen nach. Umschaltbar auf Deutsch und Englisch. Schwarz-weiße App in einem gezeichneten Handy auf rotem Grund. Gym-Tracker, Workout-Log, Hevy-Alternative.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{color-scheme:light}
+html,body{height:100%}
+body{margin:0;background:#c22a1c;color:#fff;font:16px/1.5 Barlow,Arial,sans-serif}
+.stage{min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,340px);gap:clamp(24px,5vw,72px);align-items:center;justify-content:center;padding:24px}
+.dev{background:#1b1b1b;border-radius:34px;padding:20px 16px 46px;position:relative;box-shadow:inset 0 0 0 2px #3a3a3a,14px 16px 0 #8f1a10}
+.dev::after{content:"";position:absolute;left:50%;bottom:16px;width:64px;height:14px;margin-left:-32px;border-radius:7px;box-shadow:inset 0 0 0 2px #5a5a5a}
+.scr{position:relative;width:360px;height:560px;background:#fff;overflow:hidden;border-radius:4px}
+aside h1{font:700 48px/1 "Barlow Condensed",Arial,sans-serif;margin:0 0 12px}
+html[lang=de] .en,html[lang=en] .de{display:none}aside p{margin:0 0 14px}aside ul{padding-left:20px;margin:0 0 14px}aside li{margin-bottom:8px}
+@media(max-width:680px){.stage{grid-template-columns:360px;padding:24px 0}.stage aside{padding:0 16px 24px}}
+@media(max-width:440px){.stage{display:block;padding:0}.dev{padding:0;border-radius:0;box-shadow:none}.dev::after{display:none}.scr{width:100%;height:100vh;height:100dvh;border-radius:0}.stage aside{padding:28px 16px}}
+</style></head>
+<body><main class="stage"><div class="dev"><div class="scr"><div id="app"></div><div id="toast" role="status" hidden></div></div></div>
+<aside><div class="de"><h1>Satz</h1><p>Trainingslog fürs Mudita Kompakt. Du bist gerade mitten im Pull-Training.</p>
+<ul><li>Tippe auf „Satz 2 fertig“, dann läuft die Pause.</li><li>Tippe auf eine große Zahl, um sie direkt einzugeben.</li><li>Tippe auf einen erledigten Satz, um ihn zu ändern.</li><li>Suche unter Übungen nach „Klimmzug“ oder „Pull-Up“.</li></ul>
+<p>Der Verlauf enthält Beispieldaten. Unter Optionen kannst du sie löschen und die Sprache umstellen.</p></div><div class="en" lang="en"><h1>Satz</h1><p>Workout log for the Mudita Kompakt. You are in the middle of a pull workout.</p>
+<ul><li>Tap “Set 2 done” to start the rest timer.</li><li>Tap a large number to type it in.</li><li>Tap a completed set to change it.</li><li>Search Exercises for “Pull-Up” or “Klimmzug”.</li></ul>
+<p>The history contains sample data. You can delete it in Settings, where you can also switch the language.</p></div></aside></main>
+<script>window.DEMO=true</script><script src="data.js"></script><script src="en.js"></script><script src="app.js"></script></body></html>
